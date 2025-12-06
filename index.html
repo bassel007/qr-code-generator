@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlimited QR Code Generator</title>
+    
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Load the QR Code Styling Library -->
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+    
+    <!-- 3. Load Google Font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Apply Inter font and dark mode defaults */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+            color: #f9fafb; /* text-gray-50 */
+        }
+        
+        /* Custom styles for color inputs */
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 44px; /* w-11 */
+            height: 44px; /* h-11 */
+            padding: 0;
+            border: none;
+            border-radius: 0.5rem; /* rounded-lg */
+            cursor: pointer;
+            background-color: transparent;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+            border-radius: 0.5rem;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid #374151; /* border-gray-700 */
+            border-radius: 0.5rem;
+        }
+        input[type="color"]::-moz-color-swatch {
+            border: 2px solid #374151; /* border-gray-700 */
+            border-radius: 0.5rem;
+        }
+        
+        /* Custom file input button */
+        .file-input-btn {
+            background-color: #4b5563; /* bg-gray-600 */
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .file-input-btn:hover {
+            background-color: #374151; /* bg-gray-700 */
+        }
+        
+        /* Hide default file input */
+        input[type="file"] {
+            display: none;
+        }
+    
+        /* Checkerboard pattern for transparent background preview */
+        .checkerboard {
+            background-image:
+                linear-gradient(45deg, #4b5563 25%, transparent 25%),
+                linear-gradient(-45deg, #4b5563 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #4b5563 75%),
+                linear-gradient(-45deg, transparent 75%, #4b5563 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                Unlimited QR Code Generator
+            </h1>
+            <p class="text-lg text-gray-400 mt-2">
+                Create and customize your QR codes instantly.
+            </p>
+        </header>
+
+        <!-- Main Layout: Controls on the left/top, Preview on the right/bottom -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- === COLUMN 1: CONTROLS === -->
+            <div class="lg:col-span-2 bg-gray-800 rounded-2xl p-6 shadow-2xl">
+                <div class="space-y-6">
+                    
+                    <!-- Section 1: Data Input -->
+                    <div>
+                        <label for="data-input" class="block mb-2 text-lg font-medium text-white">Your Data (URL or Text)</label>
+                        <textarea id="data-input" rows="4" class="block p-2.5 w-full text-sm text-gray-100 bg-gray-700 rounded-lg border border-gray-600 placeholder-gray-400 focus:ring-blue-500 focus:border-blue-500" placeholder="Enter your website URL or any text...">https://google.com</textarea>
+                    </div>
+
+                    <!-- Section 2: Styling Options -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-700">
+                        <!-- Dot/Module Shape -->
+                        <div>
+                            <label for="dot-style-select" class="block mb-2 text-sm font-medium text-white">Module Shape</label>
+                            <select id="dot-style-select" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                <option value="square">Square</option>
+                                <option value="rounded" selected>Rounded</option>
+                                <option value="dots">Dots</option>
+                                <option value="classy">Classy</option>
+                                <option value="classy-rounded">Classy Rounded</option>
+                                <option value="extra-rounded">Extra Rounded</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Eye Frame Shape -->
+                        <div>
+                            <label for="eye-frame-style-select" class="block mb-2 text-sm font-medium text-white">Eye Frame Shape</label>
+                            <select id="eye-frame-style-select" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                <option value="square">Square</option>
+                                <option value="rounded" selected>Rounded</option>
+                                <option value="extra-rounded">Extra Rounded</option>
+                                <option value="dot">Dot</option> <!-- 'dot' is a valid type for cornersSquareOptions -->
+                            </select>
+                        </div>
+                        
+                        <!-- Eye Center Shape -->
+                        <div>
+                            <label for="eye-dot-style-select" class="block mb-2 text-sm font-medium text-white">Eye Center Shape</label>
+                            <select id="eye-dot-style-select" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                <option value="square" selected>Square</option>
+                                <option value="dot">Dot</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Color Options -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-gray-700">
+                        <div>
+                            <label class="block mb-2 text-sm font-medium text-white">Module Color</label>
+                            <input type="color" id="dot-color-input" value="#FFFFFF">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-medium text-white">Background</label>
+                            <div class="flex items-center space-x-2">
+                                <input type="color" id="bg-color-input" value="#111827">
+                                <input type="checkbox" id="bg-transparent-checkbox" class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-600 ring-offset-gray-800 focus:ring-2">
+                                <label for="bg-transparent-checkbox" class="text-sm font-medium text-gray-300">Transparent</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-medium text-white">Eye Frame</label>
+                            <input type="color" id="eye-frame-color-input" value="#FFFFFF">
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-medium text-white">Eye Center</label>
+                            <input type="color" id="eye-dot-color-input" value="#FFFFFF">
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Overlay (Logo or Text) -->
+                    <div class="pt-4 border-t border-gray-700">
+                        <label class="block mb-4 text-lg font-medium text-white">Image or Text Overlay</label>
+                        
+                        <!-- Tab Buttons -->
+                        <div class="mb-4 flex border-b border-gray-600">
+                            <button id="tab-logo-btn" class="tab-btn flex-1 py-2 px-4 text-center font-medium border-b-2 border-blue-500 text-blue-400" role="tab" aria-selected="true">
+                                Add Logo
+                            </button>
+                            <button id="tab-text-btn" class="tab-btn flex-1 py-2 px-4 text-center font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-200" role="tab" aria-selected="false">
+                                Add Text
+                            </button>
+                        </div>
+
+                        <!-- Logo Tab Content -->
+                        <div id="tab-logo-content" role="tabpanel">
+                            <label for="logo-input" class="file-input-btn">
+                                <span>Upload Logo</span>
+                            </label>
+                            <input type="file" id="logo-input" accept="image/png, image/jpeg, image/svg+xml">
+                            <button id="clear-logo-btn" class="ml-4 text-gray-400 hover:text-white transition-colors">Clear</button>
+                            <p class="text-xs text-gray-500 mt-2">Recommended: Small, square .png or .svg</p>
+                        </div>
+
+                        <!-- Text Tab Content -->
+                        <div id="tab-text-content" role="tabpanel" class="hidden">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label for="text-input" class="block mb-2 text-sm font-medium text-white">Text</label>
+                                    <input type="text" id="text-input" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg block w-full p-2.5" placeholder="Your Text">
+                                </div>
+                                <div>
+                                    <label for="text-color-input" class="block mb-2 text-sm font-medium text-white">Text Color</label>
+                                    <input type="color" id="text-color-input" value="#FFFFFF">
+                                </div>
+                            </div>
+                            <button id="clear-text-btn" class="mt-4 text-gray-400 hover:text-white transition-colors">Clear</Tton>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- === COLUMN 2: PREVIEW & DOWNLOAD === -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl sticky top-8">
+                    <h2 class="text-2xl font-semibold text-center mb-4">Preview</h2>
+                    
+                    <!-- QR Code will be rendered here -->
+                    <div id="canvas-container" class="w-full max-w-xs sm:max-w-sm mx-auto aspect-square rounded-lg p-4 transition-colors">
+                        <div id="canvas"></div>
+                    </div>
+                    
+                    <!-- Download Controls -->
+                    <div class="mt-6 flex flex-col sm:flex-row gap-4">
+                        <select id="download-format-select" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full sm:w-1/3 p-2.5">
+                            <option value="png" selected>PNG</option>
+                            <option value="jpeg">JPEG</option>
+                            <option value="svg">SVG</option>
+                        </select>
+                        <button id="download-btn" class="flex-1 w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-medium rounded-lg px-5 py-2.5 text-center transition-all shadow-lg">
+                            Download QR Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            // === 1. GET ALL DOM ELEMENTS ===
+            const dataInput = document.getElementById('data-input');
+            const dotStyleSelect = document.getElementById('dot-style-select');
+            const eyeFrameStyleSelect = document.getElementById('eye-frame-style-select');
+            const eyeDotStyleSelect = document.getElementById('eye-dot-style-select');
+            
+            const dotColorInput = document.getElementById('dot-color-input');
+            const bgColorInput = document.getElementById('bg-color-input');
+            const bgTransparentCheckbox = document.getElementById('bg-transparent-checkbox');
+            const eyeFrameColorInput = document.getElementById('eye-frame-color-input');
+            const eyeDotColorInput = document.getElementById('eye-dot-color-input');
+            
+            const logoInput = document.getElementById('logo-input');
+            const clearLogoBtn = document.getElementById('clear-logo-btn');
+            const textInput = document.getElementById('text-input');
+            const textColorInput = document.getElementById('text-color-input');
+            const clearTextBtn = document.getElementById('clear-text-btn');
+            
+            const tabLogoBtn = document.getElementById('tab-logo-btn');
+            const tabTextBtn = document.getElementById('tab-text-btn');
+            const tabLogoContent = document.getElementById('tab-logo-content');
+            const tabTextContent = document.getElementById('tab-text-content');
+            
+            const canvasContainer = document.getElementById('canvas-container');
+            const downloadBtn = document.getElementById('download-btn');
+            const downloadFormatSelect = document.getElementById('download-format-select');
+
+            let logoUrl = null;
+            let textOverlay = { text: '', color: '#FFFFFF' };
+            
+            // Get initial width for the QR code canvas
+            const canvasWidth = document.getElementById('canvas').clientWidth || 300;
+
+            // === 2. INITIALIZE QR CODE STYLING INSTANCE ===
+            const qrCode = new QRCodeStyling({
+                width: canvasWidth,
+                height: canvasWidth,
+                type: "svg", // Use SVG for sharp rendering
+                data: "https://google.com",
+                image: "",
+                margin: 10,
+                qrOptions: {
+                    typeNumber: 0,
+                    mode: "Byte",
+                    errorCorrectionLevel: "H" // High error correction for logo/text
+                },
+                dotsOptions: {
+                    color: "#FFFFFF", // Default dot color
+                    type: "rounded"
+                },
+                backgroundOptions: {
+                    color: "#111827" // Default bg color
+                },
+                cornersSquareOptions: {
+                    type: "rounded",
+                    color: "#FFFFFF"
+                },
+                cornersDotOptions: {
+                    type: "square",
+                    color: "#FFFFFF"
+                },
+                imageOptions: {
+                    crossOrigin: "anonymous",
+                    margin: 5,
+                    imageSize: 0.3 // 30% of QR code size
+                }
+            });
+
+            // Render the initial QR code
+            qrCode.append(document.getElementById('canvas'));
+
+            // === 3. MAIN UPDATE FUNCTION ===
+            function updateQRCode() {
+                const isTransparent = bgTransparentCheckbox.checked;
+
+                // Disable/enable color picker
+                bgColorInput.disabled = isTransparent;
+
+                const options = {
+                    data: dataInput.value || " ", // Use a space if empty to avoid errors
+                    dotsOptions: {
+                        type: dotStyleSelect.value,
+                        color: dotColorInput.value
+                    },
+                    backgroundOptions: {
+                        color: isTransparent ? "transparent" : bgColorInput.value
+                    },
+                    cornersSquareOptions: {
+                        type: eyeFrameStyleSelect.value,
+                        color: eyeFrameColorInput.value
+                    },
+                    cornersDotOptions: {
+                        type: eyeDotStyleSelect.value,
+                        color: eyeDotColorInput.value
+                    },
+                    imageOptions: {
+                        margin: 5,
+                        imageSize: 0.3
+                    }
+                };
+                
+                // Prioritize logo, then text
+                if (logoUrl) {
+                    options.image = logoUrl;
+                } else if (textOverlay.text) {
+                    options.image = generateTextLogo(textOverlay.text, textOverlay.color);
+                } else {
+                    options.image = "";
+                }
+                
+                // Update the QR code with new options
+                qrCode.update(options);
+                
+                // Update the preview container background
+                if (isTransparent) {
+                    canvasContainer.style.backgroundColor = ""; // Clear color
+                    canvasContainer.classList.add('checkerboard');
+                } else {
+                    canvasContainer.style.backgroundColor = bgColorInput.value;
+                    canvasContainer.classList.remove('checkerboard');
+                }
+            }
+
+            // === 4. TEXT-TO-SVG-LOGO GENERATOR ===
+            function generateTextLogo(text, color) {
+                if (!text) return "";
+                // Create an SVG element as a string
+                const svgString = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+                        <rect width="100%" height="100%" fill="transparent"/>
+                        <text
+                            x="50%"
+                            y="50%"
+                            dominant-baseline="middle"
+                            text-anchor="middle"
+                            fill="${color}"
+                            font-size="40px"
+                            font-family="Inter, sans-serif"
+                            font-weight="600">
+                            ${text}
+                        </text>
+                    </svg>
+                `;
+                // Return as a Base64 Data URL
+                return "data:image/svg+xml;base64," + btoa(svgString);
+            }
+
+            // === 5. EVENT LISTENERS ===
+            
+            // All styling inputs
+            [dataInput, dotStyleSelect, eyeFrameStyleSelect, eyeDotStyleSelect, dotColorInput, bgColorInput, eyeFrameColorInput, eyeDotColorInput, bgTransparentCheckbox].forEach(el => {
+                el.addEventListener('input', updateQRCode);
+                el.addEventListener('change', updateQRCode); // For color pickers & checkbox
+            });
+            
+            // Tab switching
+            tabLogoBtn.addEventListener('click', () => {
+                tabLogoBtn.classList.add('border-blue-500', 'text-blue-400');
+                tabLogoBtn.classList.remove('border-transparent', 'text-gray-400');
+                tabLogoBtn.setAttribute('aria-selected', 'true');
+                
+                tabTextBtn.classList.add('border-transparent', 'text-gray-400');
+                tabTextBtn.classList.remove('border-blue-500', 'text-blue-400');
+                tabTextBtn.setAttribute('aria-selected', 'false');
+
+                tabLogoContent.classList.remove('hidden');
+                tabTextContent.classList.add('hidden');
+            });
+
+            tabTextBtn.addEventListener('click', () => {
+                tabTextBtn.classList.add('border-blue-500', 'text-blue-400');
+                tabTextBtn.classList.remove('border-transparent', 'text-gray-400');
+                tabTextBtn.setAttribute('aria-selected', 'true');
+
+                tabLogoBtn.classList.add('border-transparent', 'text-gray-400');
+                tabLogoBtn.classList.remove('border-blue-500', 'text-blue-400');
+                tabLogoBtn.setAttribute('aria-selected', 'false');
+
+                tabTextContent.classList.remove('hidden');
+                tabLogoContent.classList.add('hidden');
+            });
+
+            // Logo input
+            logoInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    logoUrl = event.target.result;
+                    // Clear text overlay when logo is added
+                    textOverlay.text = "";
+                    textInput.value = "";
+                    updateQRCode();
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            clearLogoBtn.addEventListener('click', () => {
+                logoInput.value = ""; // Clear file input
+                logoUrl = null;
+                updateQRCode();
+            });
+            
+            // Text input
+            textInput.addEventListener('input', () => {
+                textOverlay.text = textInput.value;
+                // Clear logo overlay when text is added
+                logoUrl = null;
+                logoInput.value = "";
+                updateQRCode();
+            });
+            
+            textColorInput.addEventListener('change', () => {
+                textOverlay.color = textColorInput.value;
+                if (textOverlay.text) { // Only update if there is text
+                    updateQRCode();
+                }
+            });
+            
+            clearTextBtn.addEventListener('click', () => {
+                textInput.value = "";
+                textOverlay.text = "";
+                updateQRCode();
+            });
+
+            // Download button
+            downloadBtn.addEventListener('click', () => {
+                const format = downloadFormatSelect.value;
+                qrCode.download({
+                    name: "my-qr-code",
+                    extension: format
+                });
+            });
+            
+            // Handle window resize
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    const newWidth = document.getElementById('canvas').clientWidth || 300;
+                    qrCode.update({
+                        width: newWidth,
+                        height: newWidth
+                    });
+                }, 100);
+            });
+
+            // Trigger initial update to match all form defaults
+            updateQRCode();
+        });
+    </script>
+</body>
+</html>
